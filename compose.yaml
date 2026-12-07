@@ -1,6 +1,6 @@
 services:
   redmine:
-    image: redmine:6.0
+    image: redmine:${REDMINE_VERSION:-6.1}
     ports:
       - 127.0.0.1:3077:3000
     volumes:

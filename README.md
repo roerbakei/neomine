@@ -1,6 +1,6 @@
 # Neomine
 
-A modern theme for Redmine 6.0 that still feels like Redmine. It follows the system light or dark mode. In the top bar, an icon switches between system, light and dark, and a picker sets the theme for each mode: Redmine, Solarized, Catppuccin Latte or Mocha, Nord or Dracula. Each person's choice is stored in their browser.
+A modern theme for Redmine 6.1 and 6.0 that still feels like Redmine. It follows the system light or dark mode. In the top bar, an icon switches between system, light and dark, and a picker sets the theme for each mode: Redmine, Solarized, Catppuccin Latte or Mocha, Nord or Dracula. Each person's choice is stored in their browser.
 
 - One raised content sheet on a calm grey background. Inside it there are no nested boxes, only spacing and hairlines.
 - On an issue, the issue itself is the sheet and the history sits below it as separate cards.
@@ -40,7 +40,7 @@ Restart Redmine, then choose **Neomine** under *Administration → Settings → 
 docker compose up
 ```
 
-Open http://127.0.0.1:3077. The preview seeds demo projects, issues, a wiki and time entries. Sign in as `admin` / `preview-admin`.
+Open http://127.0.0.1:3077. The preview runs Redmine 6.1; to check 6.0, start it with `REDMINE_VERSION=6.0 docker compose up` after `docker compose down -v`. The preview seeds demo projects, issues, a wiki and time entries. Sign in as `admin` / `preview-admin`.
 Restart the container after you edit the CSS or JavaScript, because Redmine compiles theme assets when it boots.
 
 With the preview running, `src/` holds a smoke test and the script that takes the screenshots above:

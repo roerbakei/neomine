@@ -252,8 +252,13 @@ a.user.locked, a.user.locked:link, a.user.locked:visited { color: var(--faint); 
 a.user.user-mention { background: var(--accent-soft); border-radius: 4px; padding: 0 0.2em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-svg.icon-svg { stroke: var(--accent); }
-a.icon:hover svg, a.icon-only:hover svg, span.icon-actions:hover svg { stroke: var(--accent-hover); }
+svg.icon-svg, :is(a.icon, a.icon-only, span.icon-actions) .icon-svg { stroke: var(--accent); }
+:is(a.icon, a.icon-only, span.icon-actions):hover :is(svg, .icon-svg) { stroke: var(--accent-hover); }
+svg.icon-svg-filled, :is(a.icon, a.icon-only) .icon-svg-filled { fill: var(--accent); stroke: none; }
+:is(a.icon, a.icon-only):hover .icon-svg-filled { fill: var(--accent-hover); stroke: none; }
+span.icon-checked:has(:not(a svg.icon-svg)) svg.icon-svg { stroke: var(--success); }
+.reaction-button.readonly .icon-svg { stroke: var(--faint); }
+.reaction-button.readonly .icon-label { color: var(--muted); }
 .icon-error svg.icon-svg { stroke: var(--danger); }
 .icon-warning svg.icon-svg { stroke: var(--warning); }
 svg.icon-ok { stroke: var(--success); }
@@ -668,7 +673,18 @@ div.issue div.subject h3 { font-size: 1.375rem; line-height: 1.3; color: var(--t
 div.issue div.subject p { color: var(--muted); font-size: 0.8125rem; }
 div.issue p.author { color: var(--muted); font-size: 0.8125rem; }
 div.issue .next-prev-links { color: var(--muted); font-size: 0.8125rem; }
-div.issue img.gravatar { border-radius: 50%; }
+div.issue :is(img.gravatar, .avatar) { border-radius: 50%; }
+div#sticky-issue-header {
+  background: var(--sheet);
+  color: var(--text);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: var(--shadow-overlay);
+  margin: 0;
+  padding: 10px 24px;
+}
+div#sticky-issue-header .issue-heading { color: var(--muted); }
 div.issue .attributes {
   margin: 20px 0 0;
   padding: 14px 18px;
@@ -688,7 +704,7 @@ div#issue-changesets div.changeset { border-bottom-color: var(--line); }
 
 #history h3 { font-size: 1rem; }
 #history .tab-content { border: 0; box-shadow: none; padding: 0; border-radius: 0; }
-div.journal { position: relative; padding: 8px 0 8px 18px; border-left: 2px solid var(--line); margin-left: 8px; }
+div.journal, .journals div.journal.private-notes { position: relative; padding: 8px 0 8px 18px; border-left: 2px solid var(--line); margin-left: 8px; }
 div.journal::before {
   content: "";
   position: absolute;
@@ -702,9 +718,9 @@ div.journal::before {
   box-sizing: border-box;
 }
 div.journal.has-notes::before { border-color: var(--accent); }
-body.avatars-on div.journal { padding-left: 24px; }
+body.avatars-on div.journal, body.avatars-on .journals div.journal.private-notes { padding-left: 24px; }
 body.avatars-on div.journal::before { display: none; }
-div.journal h4 img.gravatar {
+div.journal h4 :is(img.gravatar, .avatar) {
   position: absolute;
   left: -13px;
   top: 6px;
@@ -714,23 +730,27 @@ div.journal h4 img.gravatar {
   background: var(--sheet);
   box-shadow: 0 0 0 3px var(--sheet);
 }
-div.issue div.gravatar-with-child { margin: 2px 16px 8px 0; float: left; }
-div.issue div.gravatar-with-child > img.gravatar { float: none; margin: 0; display: block; }
-div.issue div.gravatar-with-child > img.gravatar:nth-child(2) { top: 30px; left: 30px; border: 0; box-shadow: 0 0 0 2px var(--sheet); }
-#watchers img.gravatar, #sidebar img.gravatar { margin-right: 6px; }
-td.assigned_to img.gravatar, td.author img.gravatar, td.user img.gravatar { margin-right: 6px; }
-div.journal h4.note-header, div.journal h4.journal-header { border: 0; font-size: 0.8125rem; color: var(--text); margin-bottom: 6px; }
+div.issue div:is(.gravatar-with-child, .avatar-with-child) { margin: 2px 16px 8px 0; float: left; }
+div.issue div:is(.gravatar-with-child, .avatar-with-child) > :is(img.gravatar, .avatar) { float: none; margin: 0; display: block; }
+div.issue div:is(.gravatar-with-child, .avatar-with-child) > :is(img.gravatar, .avatar):nth-child(2) { top: 30px; left: 30px; border: 0; box-shadow: 0 0 0 2px var(--sheet); }
+div.avatar-with-child > .avatar:nth-child(2).group-avatar { background-color: var(--sheet); }
+:is(#watchers, #sidebar) :is(img.gravatar, .avatar) { margin-right: 6px; }
+:is(td.assigned_to, td.author, td.user) :is(img.gravatar, .avatar) { margin-right: 6px; }
+div.journal h4.note-header, div.journal h4.journal-header, .journals div.journal h4.journal-header { background: none; border: 0; padding: 0; font-size: 0.8125rem; color: var(--text); margin-bottom: 6px; }
 div.journal h4 a.user { font-weight: 700; }
-div.journal span.update-info, div.journal h4 a:not(.user) { color: var(--muted); }
-div.journal ul.details, ul.revision-info { color: var(--muted); font-size: 0.8125rem; margin: 0 0 8px; padding-left: 18px; }
-div.journal ul.details a, ul.revision-info a { color: var(--accent); }
-div.journal ul.details a:hover, ul.revision-info a:hover { color: var(--accent-hover); }
+div.journal span.update-info, .journals h4.journal-header .update-info, div.journal h4 a:not(.user), .journals .journal-meta .journal-link { color: var(--muted); }
+.journals div.journal .journal-content { padding-left: 0; margin-bottom: 0; }
+.journals div.journal .journal-content .wiki { margin-left: 0; }
+div.journal ul.details, .journals ul.journal-details, ul.revision-info { color: var(--muted); font-size: 0.8125rem; margin: 0 0 8px; padding-left: 18px; }
+div.journal ul.details a, .journals .journal-details a, ul.revision-info a { color: var(--accent); }
+div.journal ul.details a:hover, .journals .journal-details a:hover, ul.revision-info a:hover { color: var(--accent-hover); }
 div.journal div.wiki { color: var(--text); }
 div.journal div.wiki > p:first-child { margin-top: 0; }
+div.journal div.wiki > :last-child { margin-bottom: 0; }
 div.journal.private-notes .wiki { border-left: 0; padding-left: 0; margin-left: 0; }
-#history div:target h4.note-header, #replies .reply:target h4.reply-header,
+#history div:target h4.note-header, .journals div:target h4.journal-header, #replies .reply:target h4.reply-header,
 div.wiki a:target + h1, div.wiki a:target + h2, div.wiki a:target + h3, div.wiki a:target + h4 { background: var(--accent-soft); border-radius: 4px; }
-#history .journal .contextual { opacity: 0.4; }
+#history .journal :is(.contextual, .journal-actions) { opacity: 0.4; }
 body.controller-issues.action-show #content, body.controller-versions.action-index #content { background: none; box-shadow: none; padding: 0; overflow: visible; }
 body.controller-issues.action-show div.issue {
   --sheet: var(--issue);
@@ -757,8 +777,8 @@ body.controller-issues.action-show div.journal.private-notes > .note {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 30%, var(--line)), var(--shadow-card);
 }
 body.controller-issues.action-show div.journal::before { top: 25px; }
-body.controller-issues.action-show div.journal h4 img.gravatar { top: 18px; }
-body.controller-issues.action-show div.journal img.gravatar { box-shadow: 0 0 0 3px var(--ground); }
+body.controller-issues.action-show div.journal h4 :is(img.gravatar, .avatar) { top: 18px; }
+body.controller-issues.action-show div.journal :is(img.gravatar, .avatar) { box-shadow: 0 0 0 3px var(--ground); }
 body.controller-issues.action-show #update {
   background: var(--sheet);
   border-radius: var(--radius-sheet);
@@ -766,7 +786,7 @@ body.controller-issues.action-show #update {
   padding: 20px 28px;
   margin-bottom: 24px;
 }
-#history .journal:hover .contextual { opacity: 1; }
+#history .journal:is(:hover, :focus-within) :is(.contextual, .journal-actions) { opacity: 1; }
 
 #content .tabs { height: auto; margin-bottom: 20px; overflow: visible; }
 #content .tabs ul { position: static; min-width: 0; padding-left: 0; border-bottom: 1px solid var(--line); display: flex; gap: 20px; flex-wrap: wrap; }
@@ -1056,8 +1076,18 @@ body.action-login #content, body.action-lost_password #content, body.action-regi
 #login-form input[type=submit] { height: 36px; }
 
 #admin-menu a { line-height: 2; }
-img.gravatar { border-radius: 50%; }
-div.gravatar-with-child > img.gravatar:nth-child(2) { border-color: var(--sheet); }
+img.gravatar, .avatar { border-radius: 50%; }
+div:is(.gravatar-with-child, .avatar-with-child) > :is(img.gravatar, .avatar):nth-child(2) { border-color: var(--sheet); }
+div.thumbnail, div.thumbnails div { background: var(--sheet); border-color: var(--line); }
+div.pre-wrapper a.copy-pre-content-link { background: var(--overlay); border-color: var(--line); }
+div.tabs-buttons { background: var(--sheet); border-bottom-color: var(--line); }
+.markdown-alert { --alert: var(--accent); border-inline-start-color: var(--alert); }
+.markdown-alert-tip { --alert: var(--success); }
+.markdown-alert-important { --alert: var(--status-progress); }
+.markdown-alert-warning { --alert: var(--warning); }
+.markdown-alert-caution { --alert: var(--danger); }
+.markdown-alert .markdown-alert-title { color: var(--alert); }
+.markdown-alert .markdown-alert-title svg { stroke: var(--alert); }
 
 .syntaxhl { --code-key: color-mix(in srgb, var(--accent) 70%, var(--text)); --code-string: color-mix(in srgb, var(--success) 70%, var(--text)); --code-number: color-mix(in srgb, var(--warning) 70%, var(--text)); --code-type: color-mix(in srgb, var(--status-progress) 70%, var(--text)); --code-name: color-mix(in srgb, var(--danger) 60%, var(--text)); background: none; }
 .syntaxhl :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf, .go, .w) { color: var(--muted); }
@@ -1079,13 +1109,13 @@ div.gravatar-with-child > img.gravatar:nth-child(2) { border-color: var(--sheet)
 }
 
 @media screen and (max-width: 899px) {
-  html :is(#issue_tree, #relations) .issue > td:is(.start_date, .due_date, .done_ratio) { display: none; }
-  html :is(#issue_tree, #relations) .issue > td:is(.status, .assigned_to) { width: auto; padding-right: 12px; }
-  html :is(#issue_tree, #relations) .issue:has(.buttons a) > td.subject { padding-right: 64px; }
+  html :is(#issue_tree, #relations):not(.with-related-issues-table-headers) .issue > td:is(.start_date, .due_date, .done_ratio) { display: none; }
+  html :is(#issue_tree, #relations):not(.with-related-issues-table-headers) .issue > td:is(.status, .assigned_to) { width: auto; padding-right: 12px; }
+  html :is(#issue_tree, #relations):not(.with-related-issues-table-headers) .issue:has(.buttons a) > td.subject { padding-right: 64px; }
   html #content > .contextual > a, html #content > .contextual .drdn, html p.buttons a { border-color: var(--line); }
   html #content > .contextual { display: flex; flex-wrap: wrap; column-gap: 4px; }
   html #content > .contextual > * + * { margin-left: 0 !important; }
-  html :is(#issue_tree, #relations) .issue > td:not(.subject) { border-top: 0; }
+  html :is(#issue_tree, #relations):not(.with-related-issues-table-headers) .issue > td:not(.subject) { border-top: 0; }
   html #header { background: var(--chrome); padding: 0; }
   html #query_form_content fieldset#filters, html #query_form_content fieldset#options { padding: 10px; }
   html #filters-table .filter { flex-wrap: wrap; }
