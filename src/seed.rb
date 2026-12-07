@@ -103,6 +103,9 @@ sso = issue(api, feature, 'Sign in with the customer\'s own identity provider', 
               - One provider per customer, configured by our support team
               - Existing passwords keep working until the customer switches over
 
+              > [!WARNING]
+              > Switching a customer over signs out all of their staff who are signed in.
+
               ## Out of scope
 
               Provisioning users from the provider (SCIM) is a separate ticket.
