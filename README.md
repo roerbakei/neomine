@@ -5,6 +5,8 @@ A modern theme for Redmine 6.0 that still feels like Redmine. It follows the sys
 - One raised content sheet on a calm grey background. Inside it there are no nested boxes, only spacing and hairlines.
 - On an issue, the issue itself is the sheet and the history sits below it as separate cards.
 - Redmine's steel blue is kept for the header and project tabs, and Redmine Light keeps the classic yellow issue card.
+- Every theme reaches into the details: code highlighting, the Gantt chart, the calendar and the roadmap use its colours, and coloured text keeps readable contrast.
+- On a phone, toolbars wrap cleanly and subtasks and related issues show as compact rows.
 - Every dropdown can be searched: type to filter on any part of an option. The real `<select>` keeps the value, so Redmine's forms work unchanged. Touch devices keep their native picker.
 - CSS and one small script. It needs no plugin, build step or library, and it uses Noto Sans, the font Redmine already ships.
 
@@ -57,7 +59,7 @@ Every colour is a custom property at the top of `stylesheets/application.css`.
 A theme is one block of 20 colours, such as `[data-theme="nord"]`. Soft tints, hover and focus colours are mixed from those.
 Shadows and other rules that differ between light and dark sit under `:root[data-scheme="dark"]`.
 
-A theme may set `--issue-tint` to give the issue card its own tint.
+A theme may set `--issue-tint` to give the issue card its own tint. Code highlighting is mixed from the theme's accent, success, warning, danger and progress colours, so a new theme needs no syntax palette.
 
 To add a theme, copy a block, give it a new id, and add that id with its label and scheme to `THEMES` in `javascripts/theme.js`.
 To rebrand, change `--chrome` and `--accent` in the default `:root` block.
