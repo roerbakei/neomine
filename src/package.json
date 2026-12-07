@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node smoke.mjs",
+    "test": "node smoke.mjs && node contrast.mjs",
     "screenshots": "node screenshots.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "playwright": "^1.61.1"
   }
 }

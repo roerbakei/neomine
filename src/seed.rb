@@ -1,3 +1,4 @@
+require 'tmpdir'
 ActionMailer::Base.perform_deliveries = false
 exit if Project.exists?(identifier: 'atlas')
 
@@ -6,7 +7,9 @@ Redmine::DefaultData::Loader.load('en') if Redmine::DefaultData::Loader.no_data?
 Setting.ui_theme = 'neomine'
 Setting.login_required = '0'
 Setting.text_formatting = 'common_mark'
-Setting.gravatar_enabled = '1'
+Setting.gravatar_enabled = '0'
+Setting.thumbnails_enabled = '1'
+Setting.issue_group_assignment = '1'
 Setting.gravatar_default = 'identicon'
 Setting.app_title = 'Redmine'
 Setting.cross_project_issue_relations = '1'
@@ -22,6 +25,8 @@ people = %w[Lena.Peeters Tom.Janssens Sara.Maes Yusuf.Demir Noor.Wouters].map do
                password: 'preview-user', password_confirmation: 'preview-user', status: User::STATUS_ACTIVE)
 end
 lena, tom, sara, yusuf, noor = people
+platform = Group.create!(lastname: 'Platform team')
+platform.users << tom << yusuf
 
 manager = Role.find_by!(name: 'Manager')
 developer = Role.find_by!(name: 'Developer')
@@ -53,6 +58,7 @@ infra = project('infrastructure', 'Infrastructure', 'Clusters, pipelines and on-
 end
 Member.create!(project: infra, principal: yusuf, roles: [manager])
 Member.create!(project: infra, principal: tom, roles: [developer])
+Member.create!(project: infra, principal: platform, roles: [developer])
 
 v14 = Version.create!(project: atlas, name: '1.4', effective_date: Date.today - 40, sharing: 'tree',
                       description: 'Invoice archive')
@@ -78,10 +84,16 @@ def issue(project, tracker, subject, author:, status: 'New', priority: 'Normal',
   i
 end
 
-def change(issue, user, days_ago, notes = nil, private: false, status: nil, priority: nil, assignee: :keep, **attrs)
+def upload(path, user)
+  Attachment.create!(file: File.binread(path), filename: File.basename(path), author: user,
+                     content_type: Redmine::MimeType.of(path))
+end
+
+def change(issue, user, days_ago, notes = nil, private: false, status: nil, priority: nil, assignee: :keep, files: [], **attrs)
   User.current = user
   issue = Issue.find(issue.id)
   issue.init_journal(user, notes)
+  issue.save_attachments(files.map { |path| { 'token' => upload(path, user).token } }) if files.any?
   issue.private_notes = private
   issue.status = IssueStatus.find_by!(name: status) if status
   issue.priority = IssuePriority.find_by!(name: priority) if priority
@@ -146,6 +158,8 @@ upgrade = issue(infra, feature, 'Upgrade the production cluster', author: yusuf,
                 assignee: yusuf, done: 20, estimate: 16, due: Date.today + 7, created: 9)
 issue(infra, bug, 'Nightly backup job exceeds its window', author: tom, status: 'New', priority: 'Urgent', assignee: yusuf,
       env: 'Production', field: environment, due: Date.today - 1)
+issue(infra, feature, 'Move build runners to spot instances', author: yusuf, status: 'New', assignee: platform, estimate: 8,
+      due: Date.today + 30)
 issue(infra, support, 'Rotate the staging TLS certificate', author: yusuf, status: 'Resolved', assignee: tom, done: 100)
 
 IssueRelation.create!(issue_from: metadata, issue_to: invoice_pdf, relation_type: 'relates')
@@ -174,7 +188,12 @@ change(invoice_pdf, noor, 4, "The customer asks whether old invoices get fixed t
 change(invoice_pdf, sara, 3, "The PDF is built on download, so every invoice is fixed at once. No data to migrate.", done_ratio: 50)
 change(invoice_pdf, lena, 1, nil, priority: 'Urgent', due_date: Date.today + 3)
 
-change(datepicker, yusuf, 10, "Only on Safari. The banner sets a higher z-index than the picker.", status: 'In Progress')
+screens = Dir.mktmpdir
+system('convert', '-size', '960x600', 'gradient:#d8e2ee-#9db4cc', '-fill', '#ffffff', '-draw', 'roundrectangle 300,140 660,460 12,12',
+       '-fill', '#2f6fb3', '-draw', 'rectangle 340,380 620,420', File.join(screens, 'safari-date-picker.png'), exception: true)
+File.write(File.join(screens, 'console.log'), "TypeError: picker.show is not a function\n    at open (datepicker.js:41)\n")
+change(datepicker, yusuf, 10, "Only on Safari. The banner sets a higher z-index than the picker.", status: 'In Progress',
+       files: [File.join(screens, 'safari-date-picker.png'), File.join(screens, 'console.log')])
 change(datepicker, yusuf, 8, "Fixed in the shared layer stack. Can you check on your iPhone?", status: 'Resolved', done_ratio: 100)
 change(datepicker, noor, 7, "Works on my phone now.")
 
@@ -192,7 +211,7 @@ change(upgrade, tom, 2, "Monitoring looks clean after pool one.")
 end
 
 wiki = Wiki.find_or_create_by!(project: atlas) { |w| w.start_page = 'Wiki' }
-WikiPage.new(wiki: wiki, title: 'Wiki').tap do |page|
+handbook = WikiPage.new(wiki: wiki, title: 'Wiki').tap do |page|
   page.content = WikiContent.new(page: page, author: lena, text: <<~MD)
     # Atlas handbook
 
@@ -227,10 +246,71 @@ WikiPage.new(wiki: wiki, title: 'Wiki').tap do |page|
   page.save!
 end
 
-News.create!(project: atlas, author: lena, title: 'Atlas 1.4 is live',
+User.current = tom
+handbook.reload.content.tap do |content|
+  content.text = content.text.sub("## Contacts", <<~MD.chomp)
+    ## Before you deploy
+
+    > [!NOTE]
+    > The regression suite takes about forty minutes.
+
+    > [!TIP]
+    > Run `make smoke` first. It catches most broken builds in two minutes.
+
+    > [!IMPORTANT]
+    > Every release needs a tag that matches the version in Redmine.
+
+    > [!CAUTION]
+    > A database migration cannot be rolled back. Take a backup first.
+
+    ## Contacts
+  MD
+  content.author = tom
+  content.comments = 'Add the deploy checklist'
+  content.save!
+end
+
+news = News.create!(project: atlas, author: lena, title: 'Atlas 1.4 is live',
              summary: 'Customers can now search their invoice archive.',
              description: 'The archive keeps seven years of invoices. Search works on number, date and amount.')
-Board.create!(project: atlas, name: 'General', description: 'Questions and ideas about Atlas')
+Comment.create!(commented: news, author: tom, content: 'Search by amount already saved support a few calls today.')
+general = Board.create!(project: atlas, name: 'General', description: 'Questions and ideas about Atlas')
+topic = Message.create!(board: general, author: sara, subject: 'Which identity providers do our customers use?',
+                        content: 'Before we build the SAML part: does anyone know which providers our customers run?')
+Message.create!(board: general, parent: topic, author: lena, subject: "RE: #{topic.subject}",
+                content: 'From the interviews: mostly Azure AD, two on Keycloak, one on Okta.')
+Message.create!(board: general, parent: topic, author: tom, subject: "RE: #{topic.subject}",
+                content: 'Then OIDC covers all of them. SAML can wait for 2.1.')
+Message.create!(board: general, author: noor, subject: 'Dark mode for the customer portal?',
+                content: 'Three customers asked for it this month.')
+
+Document.create!(project: atlas, category: DocumentCategory.first, title: 'Security review 2026',
+                 description: 'Findings and follow-ups from the yearly external review.')
+
+source = Dir.mktmpdir
+repository_path = '/usr/src/redmine/sqlite/atlas-api.git'
+git = ->(*args, env: {}) { system(env, 'git', '-C', source, *args, exception: true) }
+git.call('init', '-q', '-b', 'main')
+[[tom, 15, 'lib/oidc/discovery.rb', "Read the provider's discovery document\n\nrefs ##{sso.id}"],
+ [tom, 9, 'lib/oidc/metadata.rb', "Import provider metadata from a URL\n\nrefs ##{metadata.id}"],
+ [sara, 6, 'lib/oidc/groups.rb', "Map group claims on their object ID\n\nrefs ##{groups.id}"],
+ [tom, 2, 'lib/saml/clock.rb', "Allow 60 seconds of clock skew\n\nrefs ##{clock.id}"]].each do |user, days_ago, file, message|
+  FileUtils.mkdir_p(File.join(source, File.dirname(file)))
+  File.write(File.join(source, file), "# #{message.lines.first}")
+  date = days_ago.days.ago.iso8601
+  git.call('add', '-A')
+  git.call('-c', "user.name=#{user.name}", '-c', "user.email=#{user.mail}", 'commit', '-q', '-m', message, '--date', date,
+           env: { 'GIT_COMMITTER_DATE' => date })
+end
+system('git', 'clone', '-q', '--bare', source, repository_path, exception: true)
+Repository::Git.create!(project: api, url: repository_path, identifier: 'atlas-api', is_default: true).fetch_changesets
+
+if defined?(Reaction)
+  [lena, sara].each { |user| Reaction.create!(reactable: news, user: user) }
+  sso.journals.where.not(notes: '').each_with_index do |journal, i|
+    people.first(i % 3).each { |user| Reaction.create!(reactable: journal, user: user) }
+  end
+end
 v14.update!(status: 'closed')
 Issue.find_each do |i|
   last = i.journals.maximum(:created_on)

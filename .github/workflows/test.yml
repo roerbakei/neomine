@@ -1,0 +1,33 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        redmine: ['6.0', '6.1']
+    env:
+      REDMINE_VERSION: ${{ matrix.redmine }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose up -d
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+      - run: npm ci
+        working-directory: src
+      - run: npx playwright install --with-deps chromium
+        working-directory: src
+      - name: Wait for Redmine
+        run: timeout 300 sh -c 'until curl -sf -o /dev/null http://127.0.0.1:3077/login; do sleep 3; done'
+      - run: npm test
+        working-directory: src
+      - if: failure()
+        run: docker compose logs redmine
