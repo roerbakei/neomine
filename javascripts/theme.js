@@ -337,9 +337,12 @@
     var rows = Array.prototype.slice.call(table.rows);
     var header = rows.shift();
     if (!header || rows.length < 2 || table.querySelector('[colspan], [rowspan]')) return;
-    var heads = Array.prototype.slice.call(header.cells);
-    if (!heads.every(function (cell) { return cell.tagName === 'TH'; })) return;
-    if (!rows.every(function (row) { return row.cells.length === heads.length; })) return;
+    if (!Array.prototype.every.call(header.cells, function (cell) { return cell.tagName === 'TH'; })) return;
+    if (!rows.every(function (row) { return row.cells.length === header.cells.length; })) return;
+    var fresh = header.cloneNode(true);
+    header.replaceWith(fresh);
+    var heads = Array.prototype.slice.call(fresh.cells);
+    heads.forEach(function (th) { th.removeAttribute('aria-sort'); });
 
     heads.forEach(function (th, column) {
       var button = document.createElement('button');
@@ -363,8 +366,8 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    if (window.Tablesort) return;
+  var afterRedmine = window.jQuery || function (ready) { document.addEventListener('DOMContentLoaded', ready); };
+  afterRedmine(function () {
     document.querySelectorAll('div.wiki table').forEach(sortable);
   });
 })();

@@ -512,7 +512,8 @@ table.list td.buttons { text-align: right; }
 table.list td.hours, table.list td.estimated_hours, table.list td.spent_hours, table.list td.total_spent_hours,
 table.list td.total_estimated_hours, table.list td.int, table.list td.float, table.time-entries td.hours { text-align: right; }
 table.list:is(.issues, .time-entries) :is(th, td):not(.subject, .issue, .comments, .description, .last_notes, .text) { white-space: nowrap; }
-table.list:is(.issues, .time-entries) td:is(.subject, .comments) { width: 100%; min-width: 14rem; }
+table.list.issues td.subject { width: 100%; min-width: 14rem; }
+table.list.time-entries td:is(.issue, .comments) { width: 50%; min-width: 14rem; }
 table.list td:is(.author, .committed_on, .created_on, .updated_on, .last_message, .reply-count) { text-align: left; }
 table.list :is(th, td):is(.hours, .estimated_hours, .spent_hours, .total_spent_hours, .total_estimated_hours, .int, .float),
 table.list.issue-report :is(th, td):not(.name, :first-child) { text-align: right; font-variant-numeric: tabular-nums; }
@@ -536,7 +537,7 @@ tr.user.locked, tr.user.registered, tr.user.locked a, tr.user.registered a,
 tr.version.closed, tr.version.closed a { color: var(--faint); }
 table.issues td.block_column { color: var(--text-2); }
 tr.changeset td.revision_graph { background: none; }
-html table.filecontent { background-color: var(--sheet); border-color: var(--line); }
+html table.filecontent { width: 100%; background-color: var(--sheet); border-color: var(--line); }
 html table.filecontent th, html table.filecontent th.line-num { background-color: var(--sunken); border-color: var(--line); color: var(--muted); }
 html table.filecontent th.filename { background-color: var(--sunken); color: var(--text); }
 html table.filecontent tr.spacing td { background: var(--sunken); }
@@ -618,16 +619,17 @@ input[type="submit"], button[type="submit"], input[type="button"], input[type="r
   font-weight: 700;
   font-size: 0.8125rem;
   cursor: pointer;
-  background: var(--sheet);
+  background: transparent;
   color: var(--text);
   border: 1px solid var(--line-strong);
   transition: background-color 120ms ease, border-color 120ms ease;
 }
-input[type="button"]:hover, input[type="reset"]:hover, button:hover { background: var(--sunken); border-color: var(--faint); }
+input[type="button"]:hover, input[type="reset"]:hover, button:hover { background: color-mix(in srgb, var(--text) 6%, transparent); border-color: var(--faint); }
 input[type="submit"], button[type="submit"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 input[type="submit"]:hover, button[type="submit"]:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-input[type="submit"] + input[type="submit"], #sidebar input[type="submit"], form:has(table.list) input[type="submit"] { background: var(--sheet); border-color: var(--line-strong); color: var(--text); }
-:is(input[type="submit"] + input[type="submit"], #sidebar input[type="submit"], form:has(table.list) input[type="submit"]):hover { background: var(--sunken); border-color: var(--faint); }
+input[type="submit"] + input[type="submit"], #sidebar input[type="submit"], form:has(table.list) input[type="submit"] { background: transparent; border-color: var(--line-strong); color: var(--text); }
+:is(input[type="submit"] + input[type="submit"], #sidebar input[type="submit"], form:has(table.list) input[type="submit"]):hover { background: color-mix(in srgb, var(--text) 6%, transparent); border-color: var(--faint); }
+#list-definition .buttons button { padding: 0; }
 #query_form .buttons a.icon-checked { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: var(--radius); background: var(--accent); color: var(--accent-text); font-weight: 700; text-decoration: none; }
 #query_form .buttons a.icon-checked:hover { background: var(--accent-hover); }
 #query_form .buttons a.icon-checked svg.icon-svg { stroke: var(--accent-text); }
@@ -670,8 +672,13 @@ input[type="file"]::file-selector-button {
 input[type="file"]::file-selector-button:hover { background: var(--sunken); }
 .tabular p { padding-top: 5px; padding-bottom: 5px; }
 .tabular label { color: var(--text-2); font-weight: 400; line-height: 1.35; padding-top: 7px; }
-#issue-form, #update form { display: block; max-width: 64rem; }
-#all_attributes select, #all_attributes #issue_parent_issue_id { width: 100%; max-width: 20rem; }
+#all_attributes :is(.splitcontentleft, .splitcontentright) select, #all_attributes #issue_parent_issue_id, #all_attributes #issue_subject, #all_attributes #issue_description { width: calc(100% - 28px); max-width: none; }
+#all_attributes { container-type: inline-size; }
+input#time_entry_comments { width: calc(100% - 28px); max-width: none; }
+@media screen and (min-width: 900px) {
+  #all_attributes > p > select { width: calc(50cqi - 224px); max-width: none; }
+}
+#all_attributes #issue_is_private_wrap { margin-right: 28px; }
 .tabular label.floating, .tabular label.block, .tabular label.inline, label.no-css { color: var(--text); line-height: inherit; }
 .tabular label.error, span.required { color: var(--danger-ink); }
 .tabular label.error + *:not(#issue_description_and_toolbar) { border-color: var(--danger); }
@@ -718,7 +725,7 @@ div.issue .attributes {
   border-radius: var(--radius);
   font-size: 0.8125rem;
 }
-div.issue .attributes .splitcontent { display: grid; grid-template-columns: repeat(2, minmax(0, 26rem)); column-gap: 48px; }
+div.issue .attributes .splitcontent { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
 div.issue .attributes :is(.splitcontentleft, .splitcontentright) { width: auto; }
 div.issue .attributes .attribute { display: grid; grid-template-columns: 9rem minmax(0, 1fr); column-gap: 12px; padding: 3px 0; min-height: 0; line-height: 1.5; }
 div.issue .attributes .attribute .label { width: auto; margin: 0; font-weight: 400; color: var(--muted); }
@@ -1014,6 +1021,7 @@ ul.cal { border: 1px solid var(--line); border-radius: var(--radius); box-shadow
 .cal .calbody { border-color: var(--line); box-shadow: none; }
 .cal .calbody.this-month { background: var(--sheet); }
 .cal .calbody.other-month { background: var(--sunken); }
+.cal .calbody p.day-num { color: var(--text-2); }
 .cal .calbody.other-month p.day-num { color: var(--muted); }
 .cal .calbody.nwday:not(.other-month) { background: color-mix(in srgb, var(--sunken) 60%, var(--sheet)); }
 .cal .calbody.today { background: var(--accent-soft); }
