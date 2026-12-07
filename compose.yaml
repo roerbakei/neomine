@@ -1,0 +1,15 @@
+services:
+  redmine:
+    image: redmine:6.0
+    ports:
+      - 127.0.0.1:3077:3000
+    volumes:
+      - .:/usr/src/redmine/themes/neomine:ro
+      - sqlite:/usr/src/redmine/sqlite
+    entrypoint:
+      - sh
+      - -c
+      - /docker-entrypoint.sh rails runner /usr/src/redmine/themes/neomine/src/seed.rb && exec /docker-entrypoint.sh rails server -b 0.0.0.0
+
+volumes:
+  sqlite: {}

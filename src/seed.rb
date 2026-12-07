@@ -1,0 +1,235 @@
+ActionMailer::Base.perform_deliveries = false
+exit if Project.exists?(identifier: 'atlas')
+
+Setting.default_language = 'en'
+Redmine::DefaultData::Loader.load('en') if Redmine::DefaultData::Loader.no_data?
+Setting.ui_theme = 'neomine'
+Setting.login_required = '0'
+Setting.text_formatting = 'common_mark'
+Setting.gravatar_enabled = '1'
+Setting.gravatar_default = 'identicon'
+Setting.app_title = 'Redmine'
+Setting.cross_project_issue_relations = '1'
+Setting.issue_list_default_columns = %w[project tracker status priority subject assigned_to due_date updated_on]
+Setting.issue_list_default_totals = %w[estimated_hours]
+
+admin = User.find_by!(login: 'admin')
+admin.update!(password: 'preview-admin', password_confirmation: 'preview-admin', must_change_passwd: false, firstname: 'Ada', lastname: 'Admin')
+
+people = %w[Lena.Peeters Tom.Janssens Sara.Maes Yusuf.Demir Noor.Wouters].map do |name|
+  first, last = name.split('.')
+  User.create!(login: name.downcase, firstname: first, lastname: last, mail: "#{name.downcase}@example.com",
+               password: 'preview-user', password_confirmation: 'preview-user', status: User::STATUS_ACTIVE)
+end
+lena, tom, sara, yusuf, noor = people
+
+manager = Role.find_by!(name: 'Manager')
+developer = Role.find_by!(name: 'Developer')
+reporter = Role.find_by!(name: 'Reporter')
+bug, feature, support = %w[Bug Feature Support].map { |t| Tracker.find_by!(name: t) }
+statuses = IssueStatus.all.index_by(&:name)
+priorities = IssuePriority.all.index_by(&:name)
+development = TimeEntryActivity.find_by!(name: 'Development')
+design = TimeEntryActivity.find_by!(name: 'Design')
+
+environment = IssueCustomField.create!(name: 'Environment', field_format: 'list', possible_values: %w[Production Staging Development],
+                                       is_for_all: true, is_filter: true, trackers: [bug, support])
+
+def project(identifier, name, description, parent = nil)
+  Project.create!(identifier: identifier, name: name, description: description, is_public: true, parent: parent,
+                  enabled_module_names: %w[issue_tracking time_tracking news documents files wiki repository boards calendar gantt],
+                  trackers: Tracker.all)
+end
+
+atlas = project('atlas', 'Atlas', "Customer self-service platform.\n\nOne login for invoices, contracts and support.")
+api = project('atlas-api', 'Atlas API', 'Public REST API and the jobs behind it.', atlas)
+web = project('atlas-web', 'Atlas Web', 'The customer-facing web app.', atlas)
+infra = project('infrastructure', 'Infrastructure', 'Clusters, pipelines and on-call.')
+
+[atlas, api, web].each do |p|
+  Member.create!(project: p, principal: lena, roles: [manager])
+  [tom, sara, yusuf].each { |u| Member.create!(project: p, principal: u, roles: [developer]) }
+  Member.create!(project: p, principal: noor, roles: [reporter])
+end
+Member.create!(project: infra, principal: yusuf, roles: [manager])
+Member.create!(project: infra, principal: tom, roles: [developer])
+
+v14 = Version.create!(project: atlas, name: '1.4', effective_date: Date.today - 40, sharing: 'tree',
+                      description: 'Invoice archive')
+v15 = Version.create!(project: atlas, name: '1.5', effective_date: Date.today + 12, sharing: 'tree',
+                      description: 'Self-service contract changes')
+v20 = Version.create!(project: atlas, name: '2.0', effective_date: Date.today + 90, sharing: 'tree',
+                      description: 'Single sign-on and the new dashboard')
+IssueCategory.create!(project: api, name: 'Authentication', assigned_to: tom)
+IssueCategory.create!(project: web, name: 'Billing')
+
+def issue(project, tracker, subject, author:, status: 'New', priority: 'Normal', assignee: nil, version: nil, due: nil,
+          start: nil, done: 0, estimate: nil, parent: nil, description: nil, env: nil, field: nil, created: 20)
+  User.current = author
+  i = Issue.new(project: project, tracker: tracker, subject: subject, author: author, assigned_to: assignee,
+                status: IssueStatus.find_by!(name: status), priority: IssuePriority.find_by!(name: priority),
+                fixed_version: version, due_date: due, start_date: start || Date.today - 20, done_ratio: done,
+                estimated_hours: estimate, parent_issue_id: parent&.id, description: description)
+  i.custom_field_values = { field.id => env } if env
+  i.save!
+  at = created.days.ago
+  Issue.where(id: i.id).update_all(created_on: at, updated_on: at)
+  parent&.journals&.order(:id)&.last&.update_columns(created_on: at, updated_on: at)
+  i
+end
+
+def change(issue, user, days_ago, notes = nil, private: false, status: nil, priority: nil, assignee: :keep, **attrs)
+  User.current = user
+  issue = Issue.find(issue.id)
+  issue.init_journal(user, notes)
+  issue.private_notes = private
+  issue.status = IssueStatus.find_by!(name: status) if status
+  issue.priority = IssuePriority.find_by!(name: priority) if priority
+  issue.assigned_to = assignee unless assignee == :keep
+  issue.assign_attributes(attrs)
+  issue.save!
+  at = days_ago.days.ago
+  issue.journals.order(:id).last.update_columns(created_on: at, updated_on: at)
+end
+
+sso = issue(api, feature, 'Sign in with the customer\'s own identity provider', author: lena, created: 18,
+            assignee: tom, version: v20, due: Date.today + 21, estimate: 32,
+            description: <<~MD)
+              Customers want their staff to sign in with the identity provider they already use.
+
+              ## Scope
+
+              - SAML 2.0 and OpenID Connect
+              - One provider per customer, configured by our support team
+              - Existing passwords keep working until the customer switches over
+
+              ## Out of scope
+
+              Provisioning users from the provider (SCIM) is a separate ticket.
+
+              ```yaml
+              sso:
+                provider: oidc
+                issuer: https://login.example.com
+                client_id: atlas-web
+              ```
+            MD
+metadata = issue(api, feature, 'Read provider metadata from a URL', author: tom, status: 'Resolved', assignee: tom,
+                 version: v20, done: 100, estimate: 6, parent: sso, created: 16)
+groups = issue(api, feature, 'Map provider groups to Atlas roles', author: tom, status: 'In Progress', assignee: sara, version: v20,
+               done: 30, estimate: 10, parent: sso, due: Date.today + 20, created: 15)
+clock = issue(api, bug, 'Login loops when the provider clock runs ahead', author: noor, status: 'New', priority: 'Urgent', created: 4,
+      assignee: tom, version: v20, parent: sso, env: 'Staging', field: environment, due: Date.today - 2,
+      description: 'Assertions issued a few seconds in the future are rejected, the browser bounces back to the provider and tries again.')
+
+invoice_pdf = issue(web, bug, 'Invoice PDF shows the VAT number twice', author: noor, status: 'New', priority: 'High', created: 6,
+                    assignee: sara, version: v15, env: 'Production', field: environment, due: Date.today + 5,
+                    description: "Open any invoice from March onwards and download the PDF.\n\nThe VAT number is printed in the header and again under the address.")
+issue(web, feature, 'Let customers change their billing contact', author: lena, status: 'In Progress', assignee: sara,
+      version: v15, done: 60, estimate: 12, due: Date.today + 10)
+issue(web, feature, 'Show contract end date on the dashboard', author: lena, status: 'Feedback', assignee: lena,
+      version: v15, done: 80, estimate: 4)
+datepicker = issue(web, bug, 'Date picker opens behind the cookie banner', author: noor, priority: 'Low',
+                   assignee: yusuf, version: v15, env: 'Production', field: environment, created: 12)
+issue(web, support, 'Customer cannot find the invoice archive', author: noor, status: 'Closed', assignee: lena, version: v14, done: 100)
+issue(web, feature, 'Invoice archive with search', author: lena, status: 'Closed', assignee: sara, version: v14, done: 100, estimate: 20)
+issue(api, bug, 'Rate limit headers missing on 429 responses', author: yusuf, status: 'New', assignee: nil, version: v15,
+      env: 'Production', field: environment)
+issue(api, feature, 'Paginate the contracts endpoint', author: tom, status: 'New', priority: 'Low', assignee: tom, version: v20, estimate: 5)
+sandbox = issue(api, support, 'Partner asks for a sandbox API key', author: noor, assignee: yusuf, created: 7)
+issue(atlas, feature, 'Write the 2.0 release notes', author: lena, status: 'New', assignee: lena, version: v20, due: Date.today + 85)
+issue(atlas, bug, 'Typo in the welcome mail', author: noor, status: 'Rejected', priority: 'Low', assignee: lena)
+upgrade = issue(infra, feature, 'Upgrade the production cluster', author: yusuf, status: 'In Progress', priority: 'High',
+                assignee: yusuf, done: 20, estimate: 16, due: Date.today + 7, created: 9)
+issue(infra, bug, 'Nightly backup job exceeds its window', author: tom, status: 'New', priority: 'Urgent', assignee: yusuf,
+      env: 'Production', field: environment, due: Date.today - 1)
+issue(infra, support, 'Rotate the staging TLS certificate', author: yusuf, status: 'Resolved', assignee: tom, done: 100)
+
+IssueRelation.create!(issue_from: metadata, issue_to: invoice_pdf, relation_type: 'relates')
+IssueRelation.create!(issue_from: upgrade, issue_to: sso, relation_type: 'precedes')
+
+change(sso, lena, 17, "Spoke with two customers: both run Azure AD, so OIDC first, SAML after.")
+change(sso, tom, 15, nil, status: 'In Progress')
+change(sso, tom, 9, "Metadata import works against Azure AD and Keycloak. Group mapping is next.")
+change(sso, sara, 6, <<~MD)
+  Azure AD sends group claims as object IDs, not names. I map on the ID and show the name from the Graph API.
+
+  ```json
+  { "groups": ["5f1c…", "a93e…"] }
+  ```
+MD
+change(sso, lena, 3, "Fine for me. Can users without any mapped group still sign in?")
+change(sso, tom, 2, "Yes, they get the Viewer role. Added that to the acceptance criteria.", assignee: sara)
+change(sso, yusuf, 1, "The staging identity provider certificate expires next week. I will renew it before the demo.", private: true)
+
+change(groups, sara, 8, "Started. The mapping table lives per customer.")
+change(clock, tom, 2, "Allowing 60 seconds of clock skew fixes it locally. Checking what the SAML library recommends.")
+
+change(invoice_pdf, sara, 5, "Reproduced. The address block prints `vat_number` when the customer has one, and the header always does.",
+       status: 'In Progress')
+change(invoice_pdf, noor, 4, "The customer asks whether old invoices get fixed too, or only new ones.")
+change(invoice_pdf, sara, 3, "The PDF is built on download, so every invoice is fixed at once. No data to migrate.", done_ratio: 50)
+change(invoice_pdf, lena, 1, nil, priority: 'Urgent', due_date: Date.today + 3)
+
+change(datepicker, yusuf, 10, "Only on Safari. The banner sets a higher z-index than the picker.", status: 'In Progress')
+change(datepicker, yusuf, 8, "Fixed in the shared layer stack. Can you check on your iPhone?", status: 'Resolved', done_ratio: 100)
+change(datepicker, noor, 7, "Works on my phone now.")
+
+change(sandbox, yusuf, 6, "Which partner is it, and do they need write access?", status: 'Feedback', assignee: noor)
+change(sandbox, noor, 5, "Read-only is enough for now. Sending you their contact.", assignee: yusuf)
+
+change(upgrade, yusuf, 3, "Node pool one is drained and upgraded. Pool two tomorrow morning.", done_ratio: 50)
+change(upgrade, tom, 2, "Monitoring looks clean after pool one.")
+
+[[tom, sso, 6, development, 'Metadata import'], [tom, sso, 3.5, development, 'Azure AD test tenant'],
+ [sara, invoice_pdf, 1.5, development, 'Reproduce and find the template'], [lena, sso, 2, design, 'Customer interviews'],
+ [yusuf, upgrade, 4, development, 'Drain and upgrade node pool one']].each_with_index do |(user, issue, hours, activity, comment), i|
+  TimeEntry.create!(project: issue.project, issue: issue, user: user, author: user, hours: hours, activity: activity,
+                    comments: comment, spent_on: Date.today - i)
+end
+
+wiki = Wiki.find_or_create_by!(project: atlas) { |w| w.start_page = 'Wiki' }
+WikiPage.new(wiki: wiki, title: 'Wiki').tap do |page|
+  page.content = WikiContent.new(page: page, author: lena, text: <<~MD)
+    # Atlas handbook
+
+    {{toc}}
+
+    ## Getting started
+
+    Clone the repository and start the stack:
+
+    ```shell
+    git clone git@example.com:atlas/atlas.git
+    docker compose up
+    ```
+
+    The web app runs on `http://localhost:3000`. Sign in with any seeded user.
+
+    ## Release process
+
+    | Step | Who | When |
+    | --- | --- | --- |
+    | Freeze the version | Product owner | Monday |
+    | Run the regression suite | Developers | Tuesday |
+    | Deploy to production | On-call | Wednesday |
+
+    > Never deploy on Friday afternoon. Monday you will thank yourself.
+
+    ## Contacts
+
+    - Product owner: Lena Peeters
+    - On-call this week: Yusuf Demir
+  MD
+  page.save!
+end
+
+News.create!(project: atlas, author: lena, title: 'Atlas 1.4 is live',
+             summary: 'Customers can now search their invoice archive.',
+             description: 'The archive keeps seven years of invoices. Search works on number, date and amount.')
+Board.create!(project: atlas, name: 'General', description: 'Questions and ideas about Atlas')
+v14.update!(status: 'closed')
+Issue.find_each do |i|
+  last = i.journals.maximum(:created_on)
+  Issue.where(id: i.id).update_all(updated_on: last) if last
+end
