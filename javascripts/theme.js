@@ -246,12 +246,14 @@
     var rect = select.getBoundingClientRect();
     popup.style.left = rect.left + 'px';
     popup.style.top = rect.bottom + 4 + 'px';
+    popup.style.bottom = 'auto';
     popup.style.minWidth = rect.width + 'px';
     (select.closest('.ui-dialog') || document.body).append(popup);
     render();
     popup.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - popup.offsetWidth - 8)) + 'px';
     if (rect.bottom + popup.offsetHeight + 8 > window.innerHeight && rect.top > popup.offsetHeight + 8) {
-      popup.style.top = rect.top - popup.offsetHeight - 4 + 'px';
+      popup.style.top = 'auto';
+      popup.style.bottom = window.innerHeight - rect.top + 4 + 'px';
     }
     select.classList.add('is-searching');
     search.focus({ preventScroll: true });
