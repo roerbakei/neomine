@@ -1015,6 +1015,15 @@ div#roadmap .version-article {
 div#roadmap h3 { font-size: 1.125rem; }
 div#version-summary { background: none; }
 div#version-summary fieldset { border-color: var(--line); }
+@media screen and (min-width: 900px) {
+  body.controller-versions.action-show :is(div#roadmap .related-issues, .version-overview p.percent) { width: calc(72% - 16px); }
+  body.controller-versions.action-show .version-overview table.progress { width: calc(72% - 16px - 3.5rem); }
+  body.controller-versions.action-show .version-overview p.percent { text-align: right; }
+  body.controller-versions.action-show p.other-formats { margin-right: calc(28% + 16px); }
+}
+#status_by table { width: 100%; }
+#status_by td:last-child { width: 100% !important; }
+#status_by table.progress { width: calc(100% - 3rem); }
 
 ul.cal { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; overflow: hidden; }
 .cal .calhead, .cal .week-number { background: var(--sunken); color: var(--muted); font-weight: 700; }
@@ -1146,7 +1155,11 @@ div.thumbnail, div.thumbnails div { background: var(--sheet); border-color: var(
 div.pre-wrapper a.copy-pre-content-link { background: var(--overlay); border-color: var(--line); }
 div.tabs-buttons { background: var(--sheet); border-bottom-color: var(--line); }
 .markdown-alert { --alert: var(--accent); border: 0; border-radius: var(--radius); background: color-mix(in srgb, var(--alert) 10%, var(--sheet)); padding: 10px 14px; }
-div.wiki > :is(p, ul, ol, blockquote, dl, .markdown-alert) { max-width: 80ch; }
+@property --measure { syntax: "<length>"; inherits: true; initial-value: 0px; }
+div.wiki { --measure: 80ch; }
+div.wiki > :is(p, ul, ol, blockquote, dl, hr, h1, h2, h3, h4, pre, .pre-wrapper, .markdown-alert) { max-width: var(--measure); box-sizing: border-box; }
+div.wiki > .contextual.heading-2 { margin-right: max(0px, 100% - var(--measure)); }
+div.wiki > blockquote { margin-right: 0; }
 .markdown-alert-tip { --alert: var(--success); }
 .markdown-alert-important { --alert: var(--status-progress); }
 .markdown-alert-warning { --alert: var(--warning); }
