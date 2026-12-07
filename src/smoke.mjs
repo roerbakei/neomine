@@ -25,6 +25,19 @@ try {
   assert.equal(await page.$eval('#issue_assigned_to_id', select => select.selectedOptions[0].text), 'Lena Peeters');
   assert.equal(await page.$('#select-search'), null);
 
+  await page.goto(BASE + '/projects/atlas/wiki');
+  const releases = page.locator('div.wiki table', { hasText: 'Issues closed' });
+  const versions = () => releases.locator('tbody tr td:first-child').allTextContents();
+  await releases.getByRole('button', { name: 'Issues closed' }).click();
+  assert.deepEqual(await versions(), ['1.2', '1.4', '1.3']);
+  await releases.getByRole('button', { name: 'Issues closed' }).click();
+  assert.deepEqual(await versions(), ['1.3', '1.4', '1.2']);
+  await releases.getByRole('button', { name: 'Released' }).click();
+  assert.deepEqual(await versions(), ['1.2', '1.3', '1.4']);
+  await releases.getByRole('button', { name: 'Size (MB)' }).click();
+  assert.deepEqual(await versions(), ['1.2', '1.3', '1.4']);
+  assert.equal(await releases.locator('th[aria-sort]').getAttribute('aria-sort'), 'ascending');
+
   console.log('ok');
 } finally {
   await browser.close();

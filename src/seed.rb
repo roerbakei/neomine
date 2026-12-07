@@ -238,6 +238,14 @@ handbook = WikiPage.new(wiki: wiki, title: 'Wiki').tap do |page|
 
     > Never deploy on Friday afternoon. Monday you will thank yourself.
 
+    ## Releases
+
+    | Version | Released | Issues closed | Size (MB) |
+    | --- | --- | --- | --- |
+    | 1.2 | 14/03/2026 | 31 | 9,8 |
+    | 1.3 | 02/06/2026 | 112 | 11,2 |
+    | 1.4 | 28/10/2026 | 48 | 12,4 |
+
     ## Contacts
 
     - Product owner: Lena Peeters

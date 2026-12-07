@@ -8,6 +8,7 @@ A modern theme for Redmine 6.1 and 6.0 that still feels like Redmine. It follows
 - Every theme reaches into the details: code highlighting, the Gantt chart, the calendar and the roadmap use its colours, and coloured text keeps readable contrast.
 - On a phone, toolbars wrap cleanly and subtasks and related issues show as compact rows.
 - Every dropdown can be searched: type to filter on any part of an option. The real `<select>` keeps the value, so Redmine's forms work unchanged. Touch devices keep their native picker.
+- Tables in wiki pages and issues sort when you click a header. Each column is sorted as numbers, dates (`dd/mm/yyyy` or ISO) or text, whichever fits all its cells. If an administrator turns on Redmine 6.1's own table sorting, that takes over.
 - CSS and one small script. It needs no plugin, build step or library, and it uses Noto Sans, the font Redmine already ships.
 
 ![An issue in Redmine Light](.github/screenshots/issue-light.png)

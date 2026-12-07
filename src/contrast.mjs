@@ -3,7 +3,11 @@ import { BASE, session } from './browser.mjs';
 
 const PAGES = ['/projects/atlas', '/projects/atlas/issues', '/issues/1', '/issues/1/edit', '/projects/atlas/wiki',
   '/projects/atlas-api/roadmap', '/projects/atlas/issues/gantt', '/projects/atlas/issues/calendar',
-  '/projects/atlas/activity', '/projects/atlas/boards', '/projects/atlas-api/repository', '/my/page', '/admin/projects'];
+  '/projects/atlas/activity', '/projects/atlas/boards', '/projects/atlas-api/repository',
+  '/projects/atlas-api/repository/atlas-api/entry/lib/oidc/discovery.rb',
+  '/projects/atlas-api/repository/atlas-api/annotate/lib/oidc/discovery.rb',
+  '/projects/atlas-api/repository/atlas-api/revisions/main/diff', '/attachments/2', '/projects/atlas/wiki/Wiki/diff',
+  '/my/page', '/admin/projects'];
 
 const { browser, page } = await session();
 const failures = [];

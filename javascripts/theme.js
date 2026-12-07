@@ -295,3 +295,76 @@
     if (owner && !popup.contains(e.target)) close(false);
   }, true);
 })();
+
+(function () {
+  var collator = new Intl.Collator(document.documentElement.lang || undefined, { numeric: true, sensitivity: 'base' });
+
+  function number(text) {
+    var value = text.replace(/[\s €$£%]/g, '');
+    if (!/^[-+]?\d[\d.,]*$/.test(value)) return null;
+    var comma = value.lastIndexOf(','), dot = value.lastIndexOf('.');
+    if (comma >= 0 && dot >= 0) {
+      value = comma > dot ? value.replace(/\./g, '').replace(',', '.') : value.replace(/,/g, '');
+    } else if (comma >= 0) {
+      value = /^[-+]?\d{1,3}(,\d{3})+$/.test(value) ? value.replace(/,/g, '') : value.replace(',', '.');
+    } else if (/^[-+]?\d{1,3}(\.\d{3}){2,}$/.test(value)) {
+      value = value.replace(/\./g, '');
+    }
+    return /^[-+]?\d+(\.\d+)?$/.test(value) ? parseFloat(value) : null;
+  }
+
+  function date(text) {
+    var iso = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?$/);
+    if (iso) return Date.UTC(iso[1], iso[2] - 1, iso[3], iso[4] || 0, iso[5] || 0);
+    var european = text.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+    if (!european || european[2] > 12 || european[1] > 31) return null;
+    return Date.UTC(european[3], european[2] - 1, european[1]);
+  }
+
+  var KINDS = [
+    { parse: number, compare: function (a, b) { return a - b; } },
+    { parse: date, compare: function (a, b) { return a - b; } },
+    { parse: function (text) { return text; }, compare: collator.compare }
+  ];
+
+  function kindOf(texts) {
+    var filled = texts.filter(Boolean);
+    if (filled.length && filled.every(function (text) { return /^v?\d+(\.\d+){2,}$/.test(text); })) return KINDS[2];
+    return KINDS.find(function (kind) { return filled.every(function (text) { return kind.parse(text) !== null; }); });
+  }
+
+  function sortable(table) {
+    var rows = Array.prototype.slice.call(table.rows);
+    var header = rows.shift();
+    if (!header || rows.length < 2 || table.querySelector('[colspan], [rowspan]')) return;
+    var heads = Array.prototype.slice.call(header.cells);
+    if (!heads.every(function (cell) { return cell.tagName === 'TH'; })) return;
+    if (!rows.every(function (row) { return row.cells.length === heads.length; })) return;
+
+    heads.forEach(function (th, column) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'table-sort';
+      while (th.firstChild) button.append(th.firstChild);
+      th.append(button);
+      button.addEventListener('click', function () {
+        var ascending = th.getAttribute('aria-sort') !== 'ascending';
+        var texts = rows.map(function (row) { return row.cells[column].textContent.trim(); });
+        var kind = kindOf(texts);
+        var keyed = rows.map(function (row, index) { return { row: row, text: texts[index], key: texts[index] && kind.parse(texts[index]), index: index }; });
+        keyed.sort(function (a, b) {
+          if (!a.text || !b.text) return (!a.text - !b.text) || a.index - b.index;
+          return (ascending ? 1 : -1) * kind.compare(a.key, b.key) || a.index - b.index;
+        });
+        heads.forEach(function (other) { other.removeAttribute('aria-sort'); });
+        th.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+        keyed.forEach(function (item) { item.row.parentNode.append(item.row); });
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.Tablesort) return;
+    document.querySelectorAll('div.wiki table').forEach(sortable);
+  });
+})();
