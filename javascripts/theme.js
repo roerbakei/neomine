@@ -366,7 +366,14 @@
     });
   }
 
-  var afterRedmine = window.jQuery || function (ready) { document.addEventListener('DOMContentLoaded', ready); };
+  // Run after Redmine's own ready handlers, which set up its table sorting. As a userscript, this script
+  // runs before jQuery is loaded, so wait for the document and then queue behind Redmine's handlers.
+  function afterRedmine(ready) {
+    if (window.jQuery) return window.jQuery(ready);
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.jQuery) window.jQuery(ready); else ready();
+    });
+  }
   afterRedmine(function () {
     document.querySelectorAll('div.wiki table').forEach(sortable);
   });
