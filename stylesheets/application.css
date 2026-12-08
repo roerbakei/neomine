@@ -697,6 +697,7 @@ input[type="file"]::file-selector-button:hover { background: var(--sunken); }
 .tabular label { color: var(--text-2); font-weight: 400; line-height: 1.35; padding-top: 7px; }
 #all_attributes :is(.splitcontentleft, .splitcontentright) select, #all_attributes #issue_parent_issue_id, #all_attributes #issue_subject, #all_attributes #issue_description { width: calc(100% - 28px); max-width: none; }
 #all_attributes { container-type: inline-size; }
+html #all_attributes .select2-container { max-width: calc(100% - 28px); }
 input#time_entry_comments { width: calc(100% - 28px); max-width: none; }
 @media screen and (min-width: 900px) {
   #all_attributes > p > select { width: calc(50cqi - 224px); max-width: none; }
@@ -731,16 +732,16 @@ div.issue p.author { color: var(--muted); font-size: 0.8125rem; }
 div.issue .next-prev-links { color: var(--muted); font-size: 0.8125rem; }
 div.issue :is(img.gravatar, .avatar) { border-radius: 50%; }
 div#sticky-issue-header {
-  background: var(--sheet);
+  background: var(--overlay);
   color: var(--text);
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
   border-radius: 0;
   box-shadow: var(--shadow-overlay);
   margin: 0;
   padding: 10px 24px;
 }
-div#sticky-issue-header .issue-heading { color: var(--muted); }
+div#sticky-issue-header .issue-heading { color: var(--text-2); }
 div.issue .attributes {
   margin: 20px 0 0;
   padding: 14px 18px;
