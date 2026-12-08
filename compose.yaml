@@ -3,6 +3,8 @@ services:
     image: redmine:${REDMINE_VERSION:-6.1}
     ports:
       - 127.0.0.1:3077:3000
+    environment:
+      REDMINE_THEME: ${REDMINE_THEME-neomine}
     volumes:
       - .:/usr/src/redmine/themes/neomine:ro
       - sqlite:/usr/src/redmine/sqlite

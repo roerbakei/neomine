@@ -1,0 +1,14 @@
+# Builds dist/neomine.user.js from the theme's CSS and JavaScript:
+#   docker compose -f compose.userscript.yaml run --rm build
+# Set NEOMINE_REPO=owner/neomine to point the update URL at a fork.
+name: neomine-userscript
+
+services:
+  build:
+    image: node:22-alpine
+    working_dir: /neomine
+    volumes:
+      - .:/neomine
+    environment:
+      NEOMINE_REPO: ${NEOMINE_REPO:-roerbakei/neomine}
+    command: node src/userscript.mjs
