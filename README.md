@@ -9,6 +9,7 @@ A modern theme for Redmine 6.1 and 6.0 that still feels like Redmine. It follows
 - On a phone, toolbars wrap cleanly and subtasks and related issues show as compact rows.
 - Every dropdown can be searched: type to filter on any part of an option. The real `<select>` keeps the value, so Redmine's forms work unchanged. Touch devices keep their native picker.
 - Tables in wiki pages and issues sort when you click a header. Each column is sorted as numbers, dates (`dd/mm/yyyy` or ISO) or text, whichever fits all its cells. This replaces Redmine's own table sorting, which only recognises numbers.
+- Plugins that use Select2, such as RedmineUP Tags, get the same fields and dropdowns as the rest of Redmine.
 - CSS and one small script. It needs no plugin, build step or library, and it uses Noto Sans, the font Redmine already ships.
 
 ![An issue in Redmine Light](.github/screenshots/issue-light.png)

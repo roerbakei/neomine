@@ -613,6 +613,29 @@ select.is-searching { border-color: var(--accent); box-shadow: var(--focus); }
 #select-search li.active { background: var(--accent-soft); }
 #select-search mark { background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
+html .select2-container--default :is(.select2-selection--single, .select2-selection--multiple) { min-height: 32px; background-color: var(--sheet); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+html .select2-container--default.select2-container--focus .select2-selection--multiple,
+html .select2-container--default.select2-container--open :is(.select2-selection--single, .select2-selection--multiple) { border-color: var(--accent); box-shadow: var(--focus); }
+html .select2-container--default.select2-container--disabled :is(.select2-selection--single, .select2-selection--multiple) { background-color: var(--sunken); }
+html .select2-container--default .select2-selection--single .select2-selection__rendered { color: var(--text); line-height: 30px; padding-left: 10px; }
+html .select2-container--default .select2-selection--single .select2-selection__placeholder { color: var(--muted); }
+html .select2-container--default .select2-selection--single .select2-selection__arrow { height: 30px; }
+html .select2-container--default .select2-selection--single .select2-selection__arrow b { border-top-color: var(--muted); }
+html .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b { border-bottom-color: var(--muted); }
+html .select2-container--default .select2-selection--multiple .select2-selection__rendered { display: block; padding: 0 5px 4px; }
+html .select2-container--default .select2-selection--multiple .select2-selection__choice { margin-top: 4px; line-height: 20px; background-color: var(--sunken); border: 1px solid var(--line); border-radius: 4px; color: var(--text); }
+html .select2-container--default .select2-selection--multiple .select2-selection__choice__remove { color: var(--muted); }
+html .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover { color: var(--text); }
+html .select2-container .select2-search--inline .select2-search__field { height: 22px; margin: 4px 0 0; color: var(--text); }
+html .select2-container--default .select2-search--dropdown .select2-search__field { border-color: var(--line-strong); border-radius: var(--radius); }
+html .select2-dropdown { background-color: var(--overlay); border-color: var(--line-strong); box-shadow: var(--shadow-overlay); color: var(--text); }
+html .select2-container--default .select2-results > .select2-results__options { padding: 4px; }
+html .select2-container--default .select2-results__option { padding: 5px 8px; border-radius: 4px; }
+html .select2-container--default .select2-results__option[aria-selected=true] { background: none; color: var(--accent); font-weight: 700; }
+html .select2-container--default .select2-results__option[aria-disabled=true] { color: var(--faint); }
+html .select2-container--default .select2-results__option--highlighted[aria-selected] { background-color: var(--accent-soft); color: var(--text); }
+html .select2-container--default .select2-results__group { color: var(--muted); }
+
 input[type="submit"], button[type="submit"], input[type="button"], input[type="reset"], button {
   height: 32px;
   padding: 0 14px;

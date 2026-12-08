@@ -20,3 +20,17 @@ export async function session({ mode, light = 'light', dark = 'dark', viewport =
   await page.waitForURL(url => url.pathname !== '/login');
   return { browser, page };
 }
+
+const select2 = new URL('./node_modules/select2/dist/', import.meta.url).pathname;
+
+export async function openTagSelect(page) {
+  await page.addStyleTag({ path: select2 + 'css/select2.css' });
+  await page.addScriptTag({ path: select2 + 'js/select2.js' });
+  await page.evaluate(() => {
+    const field = document.createElement('p');
+    field.innerHTML = '<label>Tags</label><select id="issue_tag_list" multiple style="width: 100%"><option selected>containers-team</option><option>idea</option><option>triage-infra</option><option disabled>archived</option></select>';
+    document.querySelector('#all_attributes').append(field);
+    window.jQuery('#issue_tag_list').select2({ tags: true, width: 'style' }).select2('open');
+  });
+  await page.waitForSelector('.select2-results__option');
+}
