@@ -10,6 +10,8 @@ export async function session({ mode, light = 'light', dark = 'dark', viewport =
     localStorage.setItem('neomine-light', light);
     localStorage.setItem('neomine-dark', dark);
   }, [mode, light, dark]);
+  // Against a Redmine without the theme (REDMINE_THEME= docker compose up), test the userscript build instead.
+  if (process.env.NEOMINE_USERSCRIPT) await context.addInitScript({ path: new URL('../dist/neomine.user.js', import.meta.url).pathname });
   const page = await context.newPage();
   await page.goto(BASE + '/login');
   await page.fill('#username', 'admin');

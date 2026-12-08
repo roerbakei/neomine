@@ -1,10 +1,11 @@
 require 'tmpdir'
 ActionMailer::Base.perform_deliveries = false
+# An empty REDMINE_THEME keeps Redmine's default theme, to try the userscript on.
+Setting.ui_theme = ENV.fetch('REDMINE_THEME', 'neomine')
 exit if Project.exists?(identifier: 'atlas')
 
 Setting.default_language = 'en'
 Redmine::DefaultData::Loader.load('en') if Redmine::DefaultData::Loader.no_data?
-Setting.ui_theme = 'neomine'
 Setting.login_required = '0'
 Setting.text_formatting = 'common_mark'
 Setting.gravatar_enabled = '0'

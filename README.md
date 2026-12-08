@@ -35,6 +35,28 @@ git clone https://github.com/roerbakei/neomine.git /path/to/redmine/themes/neomi
 
 Restart Redmine, then choose **Neomine** under *Administration → Settings → Display → Theme*.
 
+## Use it as a userscript
+
+If your Redmine runs another theme, you can still use Neomine for yourself, as a userscript in your own browser:
+
+1. Install a userscript manager, such as [Violentmonkey](https://violentmonkey.github.io/) or Tampermonkey.
+2. Open [neomine.user.js](https://github.com/roerbakei/neomine/raw/main/dist/neomine.user.js) and confirm the install.
+3. In the script's settings, add your Redmine's address as a match pattern, such as `https://redmine.example.com/*`.
+   The script itself only matches a placeholder, so it does nothing until you add one. Your own patterns stay when the script updates.
+
+The userscript manager checks for updates by itself.
+It works best on a Redmine that uses the default theme, and you don't need it once your Redmine runs Neomine itself: switch it off then.
+
+`dist/neomine.user.js` is built from `stylesheets/application.css` and `javascripts/theme.js`.
+After you change either, rebuild it and commit it with the change:
+
+```shell
+docker compose -f compose.userscript.yaml run --rm build
+```
+
+The version only changes when the output does, so the userscript manager only updates when there is something new.
+To test the userscript, run the preview on Redmine's default theme with `REDMINE_THEME= docker compose up`, then run the tests with `NEOMINE_USERSCRIPT=1 npm test`.
+
 ## Preview
 
 ```shell
