@@ -320,6 +320,12 @@ if defined?(Reaction)
     people.first(i % 3).each { |user| Reaction.create!(reactable: journal, user: user) }
   end
 end
+if Issue.method_defined?(:tag_list=)
+  { 'Sign in with the customer' => %w[sso security], 'Login loops' => %w[sso], 'Invoice PDF' => %w[billing customer-reported],
+    'Date picker' => %w[frontend customer-reported], 'Nightly backup' => %w[infra] }.each do |subject, tags|
+    Issue.where('subject LIKE ?', "#{subject}%").each { |i| i.tag_list = tags; i.save! }
+  end
+end
 v14.update!(status: 'closed')
 Issue.find_each do |i|
   last = i.journals.maximum(:created_on)

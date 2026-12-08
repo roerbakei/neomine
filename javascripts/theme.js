@@ -378,3 +378,25 @@
     document.querySelectorAll('div.wiki table').forEach(sortable);
   });
 })();
+
+(function () {
+  function luminance(rgb) {
+    var channels = rgb.match(/\d+(\.\d+)?/g).slice(0, 3).map(function (value) {
+      var c = value / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  }
+
+  function inkTagLabels() {
+    document.querySelectorAll('.tag-label-color').forEach(function (label) {
+      var ink = luminance(getComputedStyle(label).backgroundColor) > 0.179 ? '#000' : '#fff';
+      [label].concat(Array.prototype.slice.call(label.querySelectorAll('a'))).forEach(function (el) {
+        el.style.setProperty('color', ink, 'important');
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inkTagLabels);
+  else inkTagLabels();
+})();

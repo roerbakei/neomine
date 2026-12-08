@@ -67,6 +67,17 @@ docker compose up
 Open http://127.0.0.1:3077. The preview runs Redmine 6.1; to check 6.0, start it with `REDMINE_VERSION=6.0 docker compose up` after `docker compose down -v`. The preview seeds demo projects, issues, a wiki and time entries. Sign in as `admin` / `preview-admin`.
 Restart the container after you edit the CSS or JavaScript, because Redmine compiles theme assets when it boots.
 
+To preview a plugin, unpack it into `vendor/plugins/` (ignored by git) and mount it from a `compose.override.yaml`. For RedmineUP Tags, the seed then tags a few issues:
+
+```yaml
+services:
+  redmine:
+    environment:
+      REDMINE_PLUGINS_MIGRATE: "1"
+    volumes:
+      - ./vendor/plugins/redmineup_tags:/usr/src/redmine/plugins/redmineup_tags:ro
+```
+
 With the preview running, `src/` holds the tests and the script that takes the screenshots above. `npm test` runs a smoke test of the theme controls and the searchable dropdowns, then checks text contrast (WCAG AA, with axe-core) on the main pages in every theme. GitHub Actions runs it on Redmine 6.0 and 6.1 for every push.
 
 ```shell

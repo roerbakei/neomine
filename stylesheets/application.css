@@ -1048,16 +1048,16 @@ div#version-summary fieldset { border-color: var(--line); }
 #status_by td:last-child { width: 100% !important; }
 #status_by table.progress { width: calc(100% - 3rem); }
 
-ul.cal { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; overflow: hidden; }
-.cal .calhead, .cal .week-number { background: var(--sunken); color: var(--muted); font-weight: 700; }
-.cal .calbody { border-color: var(--line); box-shadow: none; }
-.cal .calbody.this-month { background: var(--sheet); }
-.cal .calbody.other-month { background: var(--sunken); }
-.cal .calbody p.day-num { color: var(--text-2); }
-.cal .calbody.other-month p.day-num { color: var(--muted); }
-.cal .calbody.nwday:not(.other-month) { background: color-mix(in srgb, var(--sunken) 60%, var(--sheet)); }
-.cal .calbody.today { background: var(--accent-soft); }
-.cal .calbody.today p.day-num { color: var(--text); font-weight: 700; }
+html ul.cal { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; overflow: hidden; }
+html .cal .calhead, html .cal .week-number { background: var(--sunken); color: var(--muted); font-weight: 700; }
+html .cal .calbody { border-color: var(--line); box-shadow: none; }
+html .cal .calbody.this-month { background: var(--sheet); }
+html .cal .calbody.other-month, html .cal .calbody.other-month.nwday { background: var(--sunken); }
+html .cal .calbody p.day-num { color: var(--text-2); }
+html .cal .calbody.other-month p.day-num { color: var(--muted); }
+html .cal .calbody.nwday:not(.other-month) { background: color-mix(in srgb, var(--sunken) 60%, var(--sheet)); }
+html .cal .calbody.today { background: var(--accent-soft); }
+html .cal .calbody.today p.day-num { color: var(--text); font-weight: 700; }
 
 .gantt_hdr { border-color: var(--line) !important; background-color: var(--sheet) !important; color: var(--text-2); }
 .gantt_hdr.nwday { background-color: var(--sunken) !important; color: var(--faint); }
