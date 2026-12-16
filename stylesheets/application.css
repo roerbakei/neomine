@@ -709,7 +709,7 @@ input[type="file"]::file-selector-button {
 input[type="file"]::file-selector-button:hover { background: var(--sunken); }
 .tabular p { padding-top: 5px; padding-bottom: 5px; }
 .tabular label { color: var(--text-2); font-weight: 400; line-height: 1.35; padding-top: 7px; }
-#all_attributes :is(.splitcontentleft, .splitcontentright) select, #all_attributes #issue_parent_issue_id, #all_attributes #issue_subject, #all_attributes #issue_description { width: calc(100% - 28px); max-width: none; }
+#all_attributes :is(.splitcontentleft, .splitcontentright) select, #all_attributes #issue_parent_issue_id, #all_attributes #issue_subject, #all_attributes .jstBlock { width: calc(100% - 28px); max-width: none; }
 #all_attributes { container-type: inline-size; }
 html #all_attributes .select2-container { max-width: calc(100% - 28px); }
 input#time_entry_comments { width: calc(100% - 28px); max-width: none; }
@@ -887,13 +887,15 @@ body.controller-issues.action-show #update {
 #content .tabs ul li a:hover { color: var(--text); }
 #content .tabs ul li a.selected, #content .tabs ul li a.selected:hover { color: var(--text); font-weight: 700; border-bottom-color: var(--accent); background: none; }
 #content div.tabs-buttons { display: none !important; }
-#content .jstTabs.tabs { margin-bottom: 0; }
-#content .jstTabs.tabs ul { border-bottom: 0; gap: 16px; align-items: flex-end; }
-#content .jstTabs.tabs li { height: auto; }
-#content .jstTabs.tabs li::before { display: none; }
-#content .jstTabs.tabs li a, #content .jstTabs.tabs ul li a.selected { padding: 6px 0; }
-#content .jstElements { height: auto; padding: 0 0 4px; margin-left: auto; }
-#content .jstElements button {
+html #content .jstBlock { box-sizing: border-box; background: var(--sheet); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+html #content .jstBlock:focus-within { border-color: var(--accent); box-shadow: var(--focus); }
+html #content .jstTabs.tabs { width: auto; margin: 0; padding: 0 6px 0 12px; background: var(--sunken); border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
+html #content .jstTabs.tabs ul { border-bottom: 0; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+html #content .jstTabs.tabs li { height: auto; margin-bottom: -1px; }
+html #content .jstTabs.tabs li::before { display: none; }
+html #content .jstTabs.tabs li a, html #content .jstTabs.tabs ul li a.selected { padding: 9px 0 7px; }
+html #content .jstElements { height: auto; padding: 4px 0 5px; }
+html #content .jstElements button {
   width: 28px;
   height: 28px;
   padding: 0;
@@ -904,10 +906,11 @@ body.controller-issues.action-show #update {
   border-radius: 4px;
   opacity: 0.75;
 }
-#content .jstElements button:hover { background-color: var(--sunken); border-color: var(--line); opacity: 1; }
-#content .jstElements .help { padding-top: 6px; }
-.jstBlock .jstEditor textarea { border-radius: var(--radius); }
+html #content .jstElements button:hover { background-color: var(--sheet); border-color: var(--line-strong); opacity: 1; }
+html #content .jstElements .help { padding-top: 6px; }
+html #content .jstBlock .jstEditor textarea { vertical-align: top; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 0; border-radius: 0 0 var(--radius) var(--radius); box-shadow: none; }
 #content .wiki-preview { background: var(--sheet); border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 8px 12px; }
+html #content .jstBlock .wiki-preview { width: auto; border: 0; border-radius: 0 0 var(--radius) var(--radius); padding: 10px 12px; }
 .wiki-preview p.empty-preview { color: var(--faint); }
 
 #errorExplanation, div.flash, .nodata, .warning, .conflict {
