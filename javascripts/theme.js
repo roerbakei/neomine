@@ -50,15 +50,11 @@
     root.dataset.scheme = theme.scheme;
     var button = document.getElementById('theme-switch');
     if (button) {
-      button.title = MODE_LABELS[mode()];
       button.setAttribute('aria-label', MODE_LABELS[mode()]);
       button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[mode()] + '</svg>';
     }
     var select = document.getElementById('theme-picker');
-    if (select) {
-      select.value = theme.id;
-      select.title = 'Theme: ' + theme.label;
-    }
+    if (select) select.value = theme.id;
   }
 
   function cycle() {
@@ -81,7 +77,6 @@
 
     var select = document.createElement('select');
     select.id = 'theme-picker';
-    select.title = 'Theme';
     select.setAttribute('aria-label', 'Theme');
     Object.keys(GROUPS).forEach(function (groupScheme) {
       var group = select.appendChild(document.createElement('optgroup'));

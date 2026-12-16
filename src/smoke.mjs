@@ -8,7 +8,7 @@ try {
   assert.deepEqual(await theme(), ['dracula', 'dark']);
 
   await page.click('#theme-switch');
-  assert.equal(await page.getAttribute('#theme-switch', 'title'), 'Appearance: follows your system');
+  assert.equal(await page.getAttribute('#theme-switch', 'aria-label'), 'Appearance: follows your system');
   await page.click('#theme-switch');
   assert.deepEqual(await theme(), ['light', 'light']);
   await page.click('#theme-switch');

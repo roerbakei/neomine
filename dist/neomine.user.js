@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Neomine
 // @namespace    https://github.com/roerbakei/neomine
-// @version      2026.12.8.1112
+// @version      2026.12.16.1410
 // @description  A modern theme for Redmine 6, as a userscript. Add your Redmine's address as a match pattern in your userscript manager.
 // @author       roerbakei
 // @license      MIT
@@ -93,15 +93,11 @@ function start() {
     root.dataset.scheme = theme.scheme;
     var button = document.getElementById('theme-switch');
     if (button) {
-      button.title = MODE_LABELS[mode()];
       button.setAttribute('aria-label', MODE_LABELS[mode()]);
       button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[mode()] + '</svg>';
     }
     var select = document.getElementById('theme-picker');
-    if (select) {
-      select.value = theme.id;
-      select.title = 'Theme: ' + theme.label;
-    }
+    if (select) select.value = theme.id;
   }
 
   function cycle() {
@@ -124,7 +120,6 @@ function start() {
 
     var select = document.createElement('select');
     select.id = 'theme-picker';
-    select.title = 'Theme';
     select.setAttribute('aria-label', 'Theme');
     Object.keys(GROUPS).forEach(function (groupScheme) {
       var group = select.appendChild(document.createElement('optgroup'));
