@@ -1,0 +1,30 @@
+<% repositories = project.repositories.select { |r| r.is_a?(Repository::Git) }.sort_by { |r| r.is_default? ? 0 : 1 } %>
+<% if repositories.any? %>
+  <% content_for :header_tags do %>
+    <%= stylesheet_link_tag 'additionals', 'git_urls', plugin: 'git_hosting' %>
+    <%= javascript_include_tag 'git_urls', plugin: 'git_hosting' %>
+    <%= javascript_tag "$(function() { setFirstGitUrl('.git_url_list'); setGitUrls('.git_url'); });" %>
+  <% end %>
+  <div class="mypage-box">
+    <div class="git_hosting">
+      <h3><%= l(repositories.many? ? :label_repository_plural : :label_repository) %></h3>
+      <% repositories.each do |repository| %>
+        <% target = "repository_#{repository.id}" %>
+        <% path = "#{project.identifier}/#{repository.identifier.presence || project.identifier}.git" %>
+        <div class="repository-urls">
+          <% if repositories.many? %><%= link_to repository.name, { controller: 'repositories', action: 'show', id: project, repository_id: repository.identifier_param, rev: nil, path: nil } %><% end %>
+          <div class="git_url_box" id="git_url_box_<%= target %>">
+            <ul class="git_url_list">
+              <% { 'SSH' => "ssh://git@redmine.example.com:2223/#{path}", 'HTTPS' => "https://redmine.example.com/git/#{path}" }.each do |label, url| %>
+                <li class="git_url" data-url="<%= url %>" data-target="<%= target %>" data-committer="RW"><a href="javascript:void(0)"><%= label %></a></li>
+              <% end %>
+            </ul>
+            <input class="git_url_text" id="git_url_text_<%= target %>" readonly="readonly">
+            <div class="git_url_permissions"><span id="git_url_permissions_<%= target %>"></span></div>
+            <button type="button" class="clipboard-button" title="Copy" onclick="navigator.clipboard.writeText(document.getElementById('git_url_text_<%= target %>').value);return false;">Copy</button>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

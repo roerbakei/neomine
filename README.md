@@ -10,6 +10,7 @@ A modern theme for Redmine 6.1 and 6.0 that still feels like Redmine. It follows
 - Every dropdown can be searched: type to filter on any part of an option. The real `<select>` keeps the value, so Redmine's forms work unchanged. Touch devices keep their native picker.
 - Tables in wiki pages and issues sort when you click a header. Each column is sorted as numbers, dates (`dd/mm/yyyy` or ISO) or text, whichever fits all its cells. This replaces Redmine's own table sorting, which only recognises numbers.
 - Plugins that use Select2, such as RedmineUP Tags, get the same fields and dropdowns as the rest of Redmine.
+- Redmine Git Hosting's clone URLs line up as one field per repository, in the theme's colours.
 - CSS and one small script. It needs no plugin, build step or library, and it uses Noto Sans, the font Redmine already ships.
 
 ![An issue in Redmine Light](.github/screenshots/issue-light.png)
@@ -77,6 +78,8 @@ services:
     volumes:
       - ./vendor/plugins/redmineup_tags:/usr/src/redmine/plugins/redmineup_tags:ro
 ```
+
+Redmine Git Hosting needs gitolite, so `src/plugins/git_hosting` stands in for it: it shows the plugin's clone URLs, with the plugin's own CSS, on a project's overview. Mount it as `./src/plugins/git_hosting:/usr/src/redmine/plugins/git_hosting:ro`; the seed then gives Atlas API five repositories.
 
 With the preview running, `src/` holds the tests and the script that takes the screenshots above. `npm test` runs a smoke test of the theme controls and the searchable dropdowns, then checks text contrast (WCAG AA, with axe-core) on the main pages in every theme. GitHub Actions runs it on Redmine 6.0 and 6.1 for every push.
 

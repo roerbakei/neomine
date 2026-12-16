@@ -313,6 +313,11 @@ git.call('init', '-q', '-b', 'main')
 end
 system('git', 'clone', '-q', '--bare', source, repository_path, exception: true)
 Repository::Git.create!(project: api, url: repository_path, identifier: 'atlas-api', is_default: true).fetch_changesets
+if Redmine::Plugin.installed?(:git_hosting)
+  %w[atlas-api-docs atlas-api-jobs atlas-api-loadtest atlas-api-deploy].each do |identifier|
+    Repository::Git.create!(project: api, url: repository_path, identifier: identifier)
+  end
+end
 
 if defined?(Reaction)
   [lena, sara].each { |user| Reaction.create!(reactable: news, user: user) }
