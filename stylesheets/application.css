@@ -636,6 +636,20 @@ html .select2-container--default .select2-results__option[aria-disabled=true] { 
 html .select2-container--default .select2-results__option--highlighted[aria-selected] { background-color: var(--accent-soft); color: var(--text); }
 html .select2-container--default .select2-results__group { color: var(--muted); }
 
+html .repository-urls + .repository-urls { margin-top: 12px; }
+html .git_url_box { display: flex; height: auto; margin: 4px 0 0; }
+html .git_url_box > * { float: none; height: 32px; box-sizing: border-box; border: 1px solid var(--line-strong); border-right-width: 0; border-radius: 0; }
+html .git_url_list { display: flex; border: 0; }
+html .git_url_list li { float: none; }
+html .git_url_list li a { height: 32px; box-sizing: border-box; line-height: 30px; border: 1px solid var(--line-strong); border-right-width: 0; background: var(--sunken); color: var(--muted); text-shadow: none; }
+html .git_url_list li:first-child a { border-radius: var(--radius) 0 0 var(--radius); }
+html .git_url_list li a:is(:hover, :focus) { background: color-mix(in srgb, var(--text) 6%, var(--sunken)); color: var(--text); border-color: var(--line-strong); text-shadow: none; }
+html .git_url_list li.selected a { background: var(--accent-soft); color: var(--accent); text-shadow: none; border-color: var(--line-strong); }
+html .git_url_text { flex: 1 1 auto; width: auto; min-width: 0; padding: 0 10px; background: var(--sheet); color: var(--text); font: 0.8125rem var(--fonts-mono); }
+html .git_url_permissions { width: auto; background: var(--sunken); }
+html .git_url_permissions span { padding: 0 10px; line-height: 30px; color: var(--muted); }
+html .git_url_box .clipboard-button { width: auto; margin: 0; padding: 0 14px; border-right-width: 1px; border-radius: 0 var(--radius) var(--radius) 0; }
+
 input[type="submit"], button[type="submit"], input[type="button"], input[type="reset"], button {
   height: 32px;
   padding: 0 14px;
