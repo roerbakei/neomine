@@ -650,6 +650,53 @@ html .git_url_permissions { width: auto; background: var(--sunken); }
 html .git_url_permissions span { padding: 0 10px; line-height: 30px; color: var(--muted); }
 html .git_url_box .clipboard-button { width: auto; margin: 0; padding: 0 14px; border-right-width: 1px; border-radius: 0 var(--radius) var(--radius) 0; }
 
+html table.list.issues-board { border: 0; border-collapse: separate; border-spacing: 8px 0; margin: 0 -8px; width: calc(100% + 16px); background: none; }
+html table.list.issues-board thead th { padding: 6px 10px 8px; background: none; border: 0; border-radius: 0; color: var(--text); font-size: 0.8125rem; font-weight: 700; text-align: left; }
+html table.list.issues-board thead th .count { color: var(--muted); font-weight: 400; }
+html table.list.issues-board.sticky, html table.list.issues-board.sticky thead th { background: var(--sheet); }
+html .agile-board table.list.issues-board tbody tr, html .agile-board table.list.issues-board tbody tr:hover { background: none; }
+html table.list.issues-board tbody td.issue-status-col { padding: 6px; background: var(--sunken); border: 0; border-radius: var(--radius); }
+html table.list.issues-board tbody tr:not(:last-child) td.issue-status-col { border-radius: var(--radius) var(--radius) 0 0; }
+html table.list.issues-board td.issue-status-col.closed { background: color-mix(in srgb, var(--text) 4%, var(--sunken)); }
+html .issue-card { margin: 0 0 6px; padding: 10px 12px; background: var(--issue); border: 1px solid var(--issue-line); border-radius: var(--radius); box-shadow: var(--shadow-card); color: var(--text); line-height: 1.45; }
+html .issue-card:hover { border-color: var(--line-strong); }
+html .issue-card p { margin: 0; }
+html .issue-card p.project { margin: 0 0 4px; padding: 0; border: 0; background: none; text-align: left; color: var(--muted); font-size: 0.75rem; }
+html .issue-card p.issue-id { color: var(--muted); font-size: 0.75rem; }
+html .issue-card p.issue-id strong { font-weight: 600; }
+html .issue-card p.name { margin-top: 2px; font-weight: 600; }
+html .issue-card p.name a { color: var(--text); }
+html .issue-card p.name a:hover { color: var(--accent); }
+html .issue-card:not(.context-menu-selection) :is(.attributes, span.hours) { color: var(--muted); }
+html .issue-card p.attributes:has(*) { margin-top: 6px; }
+html .issue-card p.info { margin-top: 8px; padding: 0; border: 0; font-size: 0.8125rem; }
+html .issue-card .avatar { margin-right: 6px; }
+html .issues-board td.issue-status-col.closed .issue-card { background: var(--sheet); box-shadow: none; }
+html .issue-card.context-menu-selection { background: var(--accent-soft); border-color: var(--accent); }
+html .issue-card.context-menu-selection :is(.attributes, em.info, p.name a) { color: var(--text); }
+html .issue-card.ui-sortable-helper { transform: rotate(2deg); box-shadow: var(--shadow-overlay); }
+html .issue-card div.quick-edit-card { background: var(--overlay); border: 1px solid var(--line); border-radius: 4px; }
+html .issue-card div.checklist { border-top-color: var(--issue-line); }
+html .issues-board .add-issue { margin: 0 0 6px; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--muted); }
+html .issues-board td.issue-status-col.droppable-hover, html .issues-board td.issue-status-col .issue-card.droppable-hover { background: var(--accent-soft); border-color: var(--accent); }
+html table.issues-board thead th.under_wp_limit { background: var(--success-soft); }
+html table.issues-board thead th.over_wp_limit { background: var(--danger-soft); }
+html table.issues-board tbody td.under_wp_limit { background: color-mix(in srgb, var(--success) 6%, var(--sunken)); }
+html table.issues-board tbody td.over_wp_limit { background: color-mix(in srgb, var(--danger) 6%, var(--sunken)); }
+html table.issues-board thead th span.count span.under_wp_limit { color: var(--success); }
+html table.issues-board thead th span.count span.over_wp_limit { color: var(--danger); }
+html .issue-card:is(.bk-red, .br-red) { --card-color: #e5484d; }
+html .issue-card:is(.bk-green, .br-green) { --card-color: #30a46c; }
+html .issue-card:is(.bk-blue, .br-blue) { --card-color: #3e63dd; }
+html .issue-card:is(.bk-turquoise, .br-turquoise) { --card-color: #12a594; }
+html .issue-card:is(.bk-lightgreen, .br-lightgreen) { --card-color: #5bb98b; }
+html .issue-card:is(.bk-yellow, .br-yellow) { --card-color: #e2a336; }
+html .issue-card:is(.bk-orange, .br-orange) { --card-color: #f76b15; }
+html .issue-card:is(.bk-purple, .br-purple) { --card-color: #8e4ec6; }
+html .issue-card:is(.bk-gray, .br-gray) { --card-color: #8b8d98; }
+html .issue-card[class*="bk-"] { background: color-mix(in srgb, var(--card-color) 14%, var(--sheet)); border-color: color-mix(in srgb, var(--card-color) 35%, var(--line)); }
+html .issue-card[class*="br-"] { border-left: 4px solid var(--card-color); }
+
 input[type="submit"], button[type="submit"], input[type="button"], input[type="reset"], button {
   height: 32px;
   padding: 0 14px;
